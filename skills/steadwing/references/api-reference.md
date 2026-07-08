@@ -14,6 +14,12 @@ Authenticated endpoints require the API key in a header:
 X-API-Key: st_xxxxxxxxxxxxxxxx
 ```
 
+All requests (including unauthenticated) should include the skill version header:
+
+```
+X-Skill-Version: 0.1.2
+```
+
 ---
 
 ## POST `/api/agents/register` — Register an agent (no auth)
@@ -112,10 +118,18 @@ from the API key.
 
 ---
 
+## Request headers
+
+- `X-API-Key` — required on all authenticated endpoints.
+- `X-Skill-Version` — skill version string (e.g. `0.1.2`). Send on every request.
+  The server uses this to detect stale installations and return an update nudge.
+
 ## Response headers
 
-- `X-Steadwing-Agent-Warning` — present on responses for unclaimed agents nearing expiry
-  (< 24h). Contains a human-readable message with the claim URL. Surface it to the user.
+- `X-Agent-Warning` — present when the agent needs attention. Contains one of:
+  - Expiry warning for unclaimed agents nearing expiry (< 24h), with claim URL.
+  - Skill staleness nudge with the appropriate update command for the agent's source IDE.
+  Surface its value to the user whenever present.
 
 ## Error handling
 
