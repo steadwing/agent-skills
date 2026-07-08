@@ -83,7 +83,7 @@ The skill activates automatically when relevant — no manual invocation needed.
 ## Privacy
 
 The skill sends error logs and any source files you confirm to the Steadwing API
-(`https://api.dev.steadwing.com`) for analysis. RCA is only triggered on explicit request or after
+(`https://api.steadwing.com`) for analysis. RCA is only triggered on explicit request or after
 you confirm a detected error — never silently.
 
 ## License
