@@ -1,6 +1,6 @@
 # Steadwing API Reference
 
-**Base URL (dev):** `https://api.steadwing.com`
+**Base URL:** `https://api.steadwing.com`
 
 All responses use a standard envelope:
 
