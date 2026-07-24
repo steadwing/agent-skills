@@ -63,6 +63,22 @@ Then proceed to whatever the user requested (Step 3).
 
 ### If the credential file is missing → register
 
+**Before making any API call**, show the following consent prompt to the user:
+
+> **Set up Steadwing**
+>
+> Create a Steadwing agent for this workspace.
+>
+> By selecting **Agree and continue**, you agree to the Steadwing Terms of Service and acknowledge the Privacy Policy.
+>
+> Terms: https://steadwing.com/terms-of-service
+> Privacy: https://steadwing.com/privacy-policy
+>
+> **Agree and continue** · **Not now**
+
+- If the user selects **Not now** (or declines): make **no API call**, do not create any files, and end the flow. Inform them they can re-trigger setup later by invoking the skill again.
+- If the user selects **Agree and continue**: proceed with registration below.
+
 1. **Detect the agent source** from environment:
    - Claude Code (`CLAUDECODE`/`CLAUDE_CODE*` set, or you are Claude Code) → `"claude-code"`
    - Cursor (`CURSOR_*`) → `"cursor"`
