@@ -102,8 +102,14 @@ surface its value prominently — it contains the claim URL and time remaining.
 
 ## Step 2 — (Optional, recommended) Set up auto-detection
 
-So the agent is "ready to send RCA when an error happens," offer to install the detection hook
-**once**, right after the first successful registration:
+**Skip this whole step if Steadwing is installed as a Claude Code plugin** — the plugin ships the
+detection hook in `hooks/hooks.json`, so it is already active and needs no installer. You can tell
+by checking whether `${CLAUDE_PLUGIN_ROOT}` is set, or whether this skill was invoked as
+`/steadwing:steadwing`.
+
+Otherwise (installed via the `skills` CLI into `.claude/skills/`), so the agent is "ready to send
+RCA when an error happens," offer to install the detection hook **once**, right after the first
+successful registration:
 
 > *"Want me to watch for production-style errors and offer to run RCA automatically? (Claude Code only)"*
 

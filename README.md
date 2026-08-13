@@ -57,9 +57,10 @@ The skill activates automatically when relevant — no manual invocation needed.
    `POST /api/agents/register` (no auth), and stores the returned API key at
    `~/.steadwing/credentials.json`. It prints a **claim URL** so you can link the agent to your
    Steadwing account (unclaimed agents expire in 3 days).
-3. **(Optional) Auto-detection** — in Claude Code, the skill can install a `PostToolUse` hook that
-   detects production-style errors (tracebacks, unhandled exceptions, stack traces) and asks whether
-   to run RCA. The hook only *detects and asks* — it never sends anything without your confirmation.
+3. **Auto-detection** — a `PostToolUse` hook detects production-style errors (tracebacks, unhandled
+   exceptions, stack traces) and asks whether to run RCA. Plugin installs ship it enabled; with the
+   `skills` CLI the skill offers to install it. The hook only *detects and asks* — it never sends
+   anything without your confirmation.
 4. **Run RCA** — on request (or after you confirm a detected error), the skill calls
    `POST /api/mcp/analyze` with the error log and relevant files, then returns the incident URL to
    track analysis (~1–3 min, runs in the background).
@@ -69,7 +70,10 @@ The skill activates automatically when relevant — no manual invocation needed.
 ```
 .
 ├── .claude-plugin/
-│   └── marketplace.json         # Claude Code native plugin manifest
+│   ├── plugin.json              # Claude Code plugin manifest
+│   └── marketplace.json         # self-hosted marketplace catalog
+├── hooks/
+│   └── hooks.json               # PostToolUse error detection (plugin installs only)
 ├── skills.sh.json               # skills.sh registry/grouping
 └── skills/steadwing/
     ├── SKILL.md                 # agent instructions (entry point)

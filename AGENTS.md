@@ -10,6 +10,10 @@ production errors.
 - `skills/<name>/references/` — supporting docs loaded on demand.
 - `skills/<name>/scripts/` — helper scripts (e.g. the error-detection hook and its installer).
 - `skills.sh.json` — registry/grouping metadata for the `skills` installer.
+- `.claude-plugin/plugin.json` — Claude Code plugin manifest (identity, version, license).
+- `.claude-plugin/marketplace.json` — catalog for the self-hosted marketplace.
+- `hooks/hooks.json` — registers the detection hook for **plugin** installs. The `install_hook.py`
+  script covers `skills`-CLI installs instead; keep the two in sync when the hook path changes.
 
 ## Conventions
 

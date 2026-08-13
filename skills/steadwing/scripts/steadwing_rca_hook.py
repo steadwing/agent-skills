@@ -43,11 +43,11 @@ STRONG_PATTERNS = [
 _STRONG_RE = re.compile("|".join(f"(?:{p})" for p in STRONG_PATTERNS), re.MULTILINE)
 
 
-def _state_path() -> str:
+def _state_dir() -> str:
     base = os.environ.get("APPDATA") if os.name == "nt" else os.path.expanduser("~/.steadwing")
     if os.name == "nt" and base:
         base = os.path.join(base, "steadwing")
-    return os.path.join(base or os.path.expanduser("~/.steadwing"), ".rca_hook_state.json")
+    return os.path.join(base or os.path.expanduser("~/.steadwing"), ".rca_hook_seen")
 
 
 def _stringify(value) -> str:
@@ -66,25 +66,31 @@ def _stringify(value) -> str:
 
 
 def _recently_seen(signature: str) -> bool:
-    path = _state_path()
+    """Claim `signature`, returning True if a fresh claim already exists.
+
+    One marker file per signature, created with O_CREAT|O_EXCL so the claim is atomic: when
+    two hook instances see the same error at once, exactly one wins and reports. Both are
+    registered for anyone who ran install_hook.py and then also installed the plugin, and a
+    read-modify-write on a single shared file would race there and let both through.
+
+    Expired markers are deleted first, which both frees the signature again and keeps the
+    directory from growing without bound.
+    """
+    directory = _state_dir()
     now = time.time()
-    seen = {}
     try:
-        with open(path) as fh:
-            seen = json.load(fh)
-    except (OSError, ValueError):
-        seen = {}
-    # prune old entries
-    seen = {k: v for k, v in seen.items() if isinstance(v, (int, float)) and now - v < DEBOUNCE_SECONDS}
-    if signature in seen:
+        os.makedirs(directory, exist_ok=True)
+        for name in os.listdir(directory):
+            try:
+                if now - os.path.getmtime(os.path.join(directory, name)) >= DEBOUNCE_SECONDS:
+                    os.unlink(os.path.join(directory, name))
+            except OSError:
+                pass  # another instance may have pruned it first
+        os.close(os.open(os.path.join(directory, signature), os.O_CREAT | os.O_EXCL, 0o600))
+    except FileExistsError:
         return True
-    seen[signature] = now
-    try:
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w") as fh:
-            json.dump(seen, fh)
     except OSError:
-        pass  # debounce is best-effort
+        return False  # best-effort: never stay silent because of a filesystem failure
     return False
 
 
