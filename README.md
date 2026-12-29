@@ -4,7 +4,7 @@ Official [Agent Skills](https://agentskills.io/) for [Steadwing](https://steadwi
 Root Cause Analysis for production incidents.
 
 Install once and your coding agent self-onboards: it registers a Steadwing agent on its own, and is
-ready to run RCA on errors — no signup, no API key to paste.
+ready to run RCA on errors — one sign-in, no API key to paste.
 
 ## Install
 
