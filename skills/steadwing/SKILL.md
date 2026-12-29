@@ -3,7 +3,7 @@ name: steadwing
 description: "Use when the user asks to run Root Cause Analysis (RCA), debug a production incident, analyze an error log or stack trace, or trigger Steadwing. Also use when a production-style error (traceback / unhandled exception / stack trace) is surfaced and the user wants automated investigation. Handles agent registration, authentication, optional auto-detection hook setup, and RCA triggering via the Steadwing API."
 metadata:
   author: steadwing
-  version: "0.1.2"
+  version: "0.1.3"
   homepage: "https://steadwing.com"
 ---
 
@@ -12,7 +12,7 @@ metadata:
 Steadwing analyzes production incidents using AI. This skill makes the agent self-onboard
 and trigger RCA with zero manual setup. It handles:
 
-1. **Auto-registering** as a Steadwing agent on first use (no signup, no API key to paste)
+1. **Auto-registering** as a Steadwing agent on first use (no API key to paste)
 2. **Triggering RCA** on error logs / stack traces, with relevant source files attached
 3. **Optional auto-detection**: installing a Claude Code hook that watches for production-style
    errors and offers to run RCA
@@ -20,7 +20,7 @@ and trigger RCA with zero manual setup. It handles:
 
 **Base URL:** `https://api.steadwing.com`
 **Auth header:** `X-API-Key: {api_key}` on every authenticated request.
-**Version header:** `X-Skill-Version: 0.1.2` on every request (including unauthenticated ones).
+**Version header:** `X-Skill-Version: 0.1.3` on every request (including unauthenticated ones).
 
 ---
 
@@ -65,7 +65,7 @@ Then proceed to whatever the user requested (Step 3).
 
 **Before making any API call**, show the following consent prompt to the user:
 
-> Create a Steadwing agent for this workspace.
+> Create a Steadwing agent for this computer.
 >
 > By selecting **Create agent**, you agree to the [Terms of Service](https://steadwing.com/terms-of-service) and acknowledge the [Privacy Policy](https://steadwing.com/privacy-policy).
 >
@@ -79,7 +79,7 @@ Then proceed to whatever the user requested (Step 3).
    - Cursor (`CURSOR_*`) → `"cursor"`
    - Windsurf (`WINDSURF_*`) → `"windsurf"`
    - Otherwise → `"unknown"`
-2. `POST https://api.steadwing.com/api/agents/register` with body `{"source": "<detected-source>"}` and header `X-Skill-Version: 0.1.2`. **No auth required.**
+2. `POST https://api.steadwing.com/api/agents/register` with body `{"source": "<detected-source>"}` and header `X-Skill-Version: 0.1.3`. **No auth required.**
 3. Create the `~/.steadwing/` directory and write `credentials.json` from the response `data`
    (map `data.api_key`, `data.agent_id`, `data.short_id`, `data.claim_url`; set `base_url` to the API base above).
 4. On Unix, `chmod 600 ~/.steadwing/credentials.json`.
@@ -119,12 +119,26 @@ If the user agrees, run the installer from this skill's `scripts/` directory:
 python3 "<this-skill-dir>/scripts/install_hook.py"
 ```
 
-This registers a **`PostToolUse` hook** in the user's `~/.claude/settings.json`. The hook only
-**detects** production-style errors (tracebacks, unhandled exceptions, stack traces) and injects a
-note asking you to offer RCA. **It never sends anything on its own** — you always ask the user
-first (see Step 3). The installer is idempotent and merges into existing settings.
+This registers a hook in the user's `~/.claude/settings.json` for Bash commands that succeed
+(`PostToolUse`) and that fail (`PostToolUseFailure`). The hook only **detects** production-style
+errors (tracebacks, unhandled exceptions, stack traces) in their output and injects a note asking you
+to offer RCA. It stays quiet for common test, lint and build commands and for inline snippets. It
+offers once per error and session, and at most once in 5 minutes. **It never sends anything on its
+own** — you always ask the user first (see Step 3). The installer merges into existing settings and
+leaves other hooks alone.
 
-To remove it later: delete the matching entry under `hooks.PostToolUse` in `~/.claude/settings.json`.
+**If the user set up auto-detection earlier**, look once per session, after you have done what they
+asked for, whether their hook is outdated. This only reads the settings:
+
+```bash
+python3 "<this-skill-dir>/scripts/install_hook.py" --check
+```
+
+If it prints `update available`, ask first, and run the installer again only if they agree:
+
+> *"Your Steadwing error detection is from an older version, which misses commands that fail. Want me to update it?"*
+
+To remove it later, run the installer with `--uninstall`.
 
 ---
 
@@ -142,7 +156,7 @@ Trigger when **any** of these is true:
 ```
 POST https://api.steadwing.com/api/mcp/analyze
 X-API-Key: {api_key}
-X-Skill-Version: 0.1.2
+X-Skill-Version: 0.1.3
 Content-Type: application/json
 
 {
@@ -180,7 +194,7 @@ Analysis runs in the background (~1–3 min). Tell the user:
 ```
 GET https://api.steadwing.com/api/agents/status
 X-API-Key: {api_key}
-X-Skill-Version: 0.1.2
+X-Skill-Version: 0.1.3
 ```
 
 Returns `claimed`, `status`, `expires_at`, `hours_remaining`, `warning`, `claim_url`. Use it to

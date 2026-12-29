@@ -56,3 +56,7 @@ jobs:
       - name: Lint Python scripts (syntax)
         run: |
           python -m compileall -q skills
+
+      - name: Test the detection hook and its installer
+        run: |
+          python -m unittest discover tests

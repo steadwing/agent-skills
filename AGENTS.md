@@ -13,7 +13,7 @@ production errors.
 - `.claude-plugin/plugin.json` — Claude Code plugin manifest (identity, version, license).
 - `.claude-plugin/marketplace.json` — catalog for the self-hosted marketplace.
 - `hooks/hooks.json` — registers the detection hook for **plugin** installs. The `install_hook.py`
-  script covers `skills`-CLI installs instead; keep the two in sync when the hook path changes.
+  script covers `skills`-CLI installs instead; keep the two in sync when the hook path or its events change.
 
 ## Conventions
 
