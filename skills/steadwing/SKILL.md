@@ -3,7 +3,7 @@ name: steadwing
 description: "Use when the user asks to run Root Cause Analysis (RCA), debug a production incident, analyze an error log or stack trace, or trigger Steadwing. Also use when a production-style error (traceback / unhandled exception / stack trace) is surfaced and the user wants automated investigation. Handles agent registration, authentication, optional auto-detection hook setup, and RCA triggering via the Steadwing API."
 metadata:
   author: steadwing
-  version: "0.1.3"
+  version: "0.1.4"
   homepage: "https://steadwing.com"
 ---
 
@@ -20,7 +20,7 @@ and trigger RCA with zero manual setup. It handles:
 
 **Base URL:** `https://api.steadwing.com`
 **Auth header:** `X-API-Key: {api_key}` on every authenticated request.
-**Version header:** `X-Skill-Version: 0.1.3` on every request (including unauthenticated ones).
+**Version header:** `X-Skill-Version: 0.1.4` on every request (including unauthenticated ones).
 
 ---
 
@@ -79,7 +79,7 @@ Then proceed to whatever the user requested (Step 3).
    - Cursor (`CURSOR_*`) → `"cursor"`
    - Windsurf (`WINDSURF_*`) → `"windsurf"`
    - Otherwise → `"unknown"`
-2. `POST https://api.steadwing.com/api/agents/register` with body `{"source": "<detected-source>"}` and header `X-Skill-Version: 0.1.3`. **No auth required.**
+2. `POST https://api.steadwing.com/api/agents/register` with body `{"source": "<detected-source>"}` and header `X-Skill-Version: 0.1.4`. **No auth required.**
 3. Create the `~/.steadwing/` directory and write `credentials.json` from the response `data`
    (map `data.api_key`, `data.agent_id`, `data.short_id`, `data.claim_url`; set `base_url` to the API base above).
 4. On Unix, `chmod 600 ~/.steadwing/credentials.json`.
@@ -91,7 +91,8 @@ Then proceed to whatever the user requested (Step 3).
 ### On any `401` response
 
 The key was revoked or the agent expired. Delete the credential file, re-run registration above,
-and tell the user: *"Your Steadwing agent session expired — re-registered with a new key."*
+and tell the user: *"Your Steadwing agent expired, so I registered a new one. Please link it to
+your account before your next analysis."*
 
 ### Expiry warning header
 
@@ -136,7 +137,7 @@ python3 "<this-skill-dir>/scripts/install_hook.py" --check
 
 If it prints `update available`, ask first, and run the installer again only if they agree:
 
-> *"Your Steadwing error detection is from an older version, which misses commands that fail. Want me to update it?"*
+> *"A newer Steadwing error detection is available. It also notices commands that fail. Want me to update it?"*
 
 To remove it later, run the installer with `--uninstall`.
 
@@ -156,7 +157,7 @@ Trigger when **any** of these is true:
 ```
 POST https://api.steadwing.com/api/mcp/analyze
 X-API-Key: {api_key}
-X-Skill-Version: 0.1.3
+X-Skill-Version: 0.1.4
 Content-Type: application/json
 
 {
@@ -194,7 +195,7 @@ Analysis runs in the background (~1–3 min). Tell the user:
 ```
 GET https://api.steadwing.com/api/agents/status
 X-API-Key: {api_key}
-X-Skill-Version: 0.1.3
+X-Skill-Version: 0.1.4
 ```
 
 Returns `claimed`, `status`, `expires_at`, `hours_remaining`, `warning`, `claim_url`. Use it to

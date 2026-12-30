@@ -81,7 +81,7 @@ The version number is written by hand in several places. Bump all of them togeth
 - `.claude-plugin/plugin.json`
 - `.claude-plugin/marketplace.json`
 
-Tip: `grep -rn '0.1.3' .` finds them all. Swap in the current version.
+Tip: `grep -rn '0.1.4' .` finds them all. Swap in the current version.
 
 There's no publish step. Both installers read straight from this GitHub repo, so pushing to
 `main` is the release.

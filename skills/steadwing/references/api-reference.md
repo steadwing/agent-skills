@@ -17,7 +17,7 @@ X-API-Key: st_xxxxxxxxxxxxxxxx
 All requests (including unauthenticated) should include the skill version header:
 
 ```
-X-Skill-Version: 0.1.3
+X-Skill-Version: 0.1.4
 ```
 
 ---
@@ -121,7 +121,7 @@ from the API key.
 ## Request headers
 
 - `X-API-Key` — required on all authenticated endpoints.
-- `X-Skill-Version` — skill version string (e.g. `0.1.3`). Send on every request.
+- `X-Skill-Version` — skill version string (e.g. `0.1.4`). Send on every request.
   The server uses this to detect stale installations and return an update nudge.
 
 ## Response headers

@@ -3,7 +3,7 @@
   "name": "steadwing",
   "displayName": "Steadwing",
   "description": "AI Root Cause Analysis for production incidents. Self-registers a Steadwing agent, triggers RCA on error logs and stack traces, and passively detects production-style errors to offer analysis.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "author": {
     "name": "Steadwing",
     "email": "support@steadwing.com",
